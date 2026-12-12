@@ -340,5 +340,5 @@ func guardSandbox(a toolCall) string {
 			"opened by the user through `harnessctl allow <folder> --reason <text>` (a confirmation window, " +
 			"30 days at most) and closed by `harnessctl revoke <folder>`."
 	}
-	return ""
+	return harnessViolation(a, cwd, home, roots)
 }

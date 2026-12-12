@@ -78,40 +78,51 @@ func gitWrites(rest []string) (string, bool) {
 	return sub, len(after) == 0 || !gitReaders[sub][after[0]]
 }
 
-// readOnlyViolation returns the reason to refuse a Bash command to a read-only agent, or "".
-func readOnlyViolation(command string, depth int) string {
+// walkCommand calls check on each command segment of a Bash command, including the text run by $(...), `...`,
+// "bash -c" and eval, and returns the first reason check gives, or "".
+func walkCommand(command string, depth int, check func(seg []string, prog string, rest []string) string) string {
 	if depth > 3 {
 		return ""
 	}
 	for _, line := range linesWithoutHeredoc(command) {
 		// $(...) and `...` run even inside double quotes.
 		for _, m := range patternSubshell.FindAllStringSubmatch(line, -1) {
-			if r := readOnlyViolation(m[1]+m[2], depth+1); r != "" {
+			if r := walkCommand(m[1]+m[2], depth+1, check); r != "" {
 				return r
 			}
 		}
 		for _, seg := range segments(line) {
 			prog, rest := program(seg)
-			if writes(seg, prog, rest, anyFile) {
-				if prog == "" {
-					prog = "shell"
-				}
-				return "the command " + prog + " writes a file"
-			}
-			if sub, w := gitWrites(rest); prog == "git" && w {
-				return "git " + sub + " changes the repository"
+			if r := check(seg, prog, rest); r != "" {
+				return r
 			}
 			if c := slices.Index(rest, "-c"); shells[prog] && c >= 0 && c+1 < len(rest) {
-				if r := readOnlyViolation(rest[c+1], depth+1); r != "" {
+				if r := walkCommand(rest[c+1], depth+1, check); r != "" {
 					return r
 				}
 			}
 			if prog == "eval" && len(rest) > 0 {
-				if r := readOnlyViolation(strings.Join(rest, " "), depth+1); r != "" {
+				if r := walkCommand(strings.Join(rest, " "), depth+1, check); r != "" {
 					return r
 				}
 			}
 		}
 	}
 	return ""
+}
+
+// readOnlyViolation returns the reason to refuse a Bash command to a read-only agent, or "".
+func readOnlyViolation(command string, depth int) string {
+	return walkCommand(command, depth, func(seg []string, prog string, rest []string) string {
+		if writes(seg, prog, rest, anyFile) {
+			if prog == "" {
+				prog = "shell"
+			}
+			return "the command " + prog + " writes a file"
+		}
+		if sub, w := gitWrites(rest); prog == "git" && w {
+			return "git " + sub + " changes the repository"
+		}
+		return ""
+	})
 }

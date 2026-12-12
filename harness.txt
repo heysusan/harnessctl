@@ -1,0 +1,16 @@
+# Built-in harness list: the files that configure Claude Code (rules, skills, hooks, settings, instructions).
+# Read by harnessctl (go:embed) and by the sandbox for its read-only mounts. Each project root adds its own list,
+# <root>/.claude/harness.txt, in the same format.
+# One path per line. "~/" is the home folder, any other path is relative to the project root. A trailing "/" is a
+# folder and everything in it; without it, a file. A "**/NAME" line is a file of that name in any folder under the root.
+# The automatic memory (~/.claude/projects/*/memory) is not listed: the agent writes it directly.
+~/.claude/rules/
+~/.claude/skills/
+~/.claude/hooks/
+~/.claude/commands/
+~/.claude/CLAUDE.md
+~/.claude/settings.json
+~/.claude/settings.local.json
+CLAUDE.md
+.claude/
+**/AGENTS.md
