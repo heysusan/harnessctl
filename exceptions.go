@@ -296,6 +296,10 @@ func cmdAllow(args []string) int {
 
 // cmdRevoke closes a folder. It removes a right: no confirmation.
 func cmdRevoke(args []string) int {
+	return journaled(append([]string{"revoke"}, args...), identity{}, func(*session) int { return revoke(args) })
+}
+
+func revoke(args []string) int {
 	if len(args) != 1 || strings.HasPrefix(args[0], "-") {
 		fmt.Fprintln(os.Stderr, usageRevoke)
 		return codeUsage
@@ -329,6 +333,10 @@ func cmdRevoke(args []string) int {
 
 // cmdList writes the exceptions in force, as text or as JSON (--json, one object per line).
 func cmdList(out io.Writer, args []string) int {
+	return journaled(append([]string{"list"}, args...), identity{}, func(*session) int { return list(out, args) })
+}
+
+func list(out io.Writer, args []string) int {
 	asJSON := len(args) == 1 && args[0] == "--json"
 	if len(args) > 1 || (len(args) == 1 && !asJSON) {
 		fmt.Fprintln(os.Stderr, usageList)
