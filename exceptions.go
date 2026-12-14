@@ -285,7 +285,7 @@ func cmdAllow(args []string) int {
 		return code
 	}
 	e := exception{ID: newID(), Event: "octroi", Time: now.UTC().Format(time.RFC3339), Project: d.project, Path: path,
-		Reason: d.reason, GrantedBy: "utilisateur (fenêtre)", Expire: expire, Source: "fenetre"}
+		Reason: d.reason, GrantedBy: "user (window)", Expire: expire, Source: "fenetre"}
 	if err := appendRegistry(registry, e); err != nil {
 		fmt.Fprintln(os.Stderr, prefix, "the registry could not be written, the folder stays closed:", err)
 		return 1
@@ -322,7 +322,7 @@ func revoke(args []string) int {
 		return 1
 	}
 	e := exception{ID: newID(), Event: "revocation", Time: now.UTC().Format(time.RFC3339), Path: path,
-		GrantedBy: "utilisateur (harnessctl revoke)", Source: "fenetre"}
+		GrantedBy: "user (harnessctl revoke)", Source: "fenetre"}
 	if err := appendRegistry(registry, e); err != nil {
 		fmt.Fprintln(os.Stderr, prefix, "the registry could not be written, the folder stays open:", err)
 		return 1
@@ -393,7 +393,7 @@ func importLegacy(markdown, list, today string) []exception {
 			continue
 		}
 		out = append(out, exception{ID: newID(), Event: "octroi", Time: now, Path: parts[1], Expire: parts[0],
-			Reason: "repris de l'ancienne liste des chemins", GrantedBy: "utilisateur (ancien registre)", Source: "import"})
+			Reason: "imported from the old path list", GrantedBy: "user (old registry)", Source: "import"})
 	}
 	return out
 }

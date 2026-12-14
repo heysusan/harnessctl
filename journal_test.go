@@ -124,7 +124,7 @@ func TestJournaledWritesTheStartBeforeTheBodyAndTheEndAfter(t *testing.T) {
 	journal := filepath.Join(tempDir(t), "harnessctl", "journal.jsonl")
 	t.Setenv("HARNESSCTL_JOURNAL", journal)
 	var during []entry
-	code := journaled([]string{"edit", "/p/CLAUDE.md", "--token", "s3cret"}, identity{Account: "harnessctl", Source: "fenêtre"}, func(s *session) int {
+	code := journaled([]string{"edit", "/p/CLAUDE.md", "--token", "s3cret"}, identity{Account: "harnessctl", Source: "window"}, func(s *session) int {
 		during = journalLines(t, journal)
 		s.decision("accordee")
 		return 7
@@ -143,7 +143,7 @@ func TestJournaledWritesTheStartBeforeTheBodyAndTheEndAfter(t *testing.T) {
 	if start.ID == "" || lines[1].ID != start.ID || lines[2].ID != start.ID {
 		t.Errorf("the three lines must share one id: %+v", lines)
 	}
-	if start.Tool != "harnessctl" || start.Account != "harnessctl" || start.Source != "fenêtre" {
+	if start.Tool != "harnessctl" || start.Account != "harnessctl" || start.Source != "window" {
 		t.Errorf("start line: %+v", start)
 	}
 	if strings.Join(start.Args, " ") != "edit /p/CLAUDE.md --token ***" {
@@ -310,7 +310,7 @@ func TestCmdReportCodes(t *testing.T) {
 	}
 }
 
-// Spec scenario "Rapport des fenêtres".
+// Spec scenario "Window report".
 func TestReportCountsTheDecisionsOfEachCommand(t *testing.T) {
 	journal := filepath.Join(tempDir(t), "journal.jsonl")
 	t.Setenv("HARNESSCTL_JOURNAL", journal)
